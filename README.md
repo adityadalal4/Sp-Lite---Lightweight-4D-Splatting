@@ -6,8 +6,17 @@
 
 <p align="center">
   <a href="https://colab.research.google.com/github/adityadalal4/Sp-Lite---Lightweight-4D-Splatting/blob/main/Untitled4.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"></a>
-  &nbsp;
-  <a href="https://adityadalal4.github.io/demo/human-motion.html"><b>▶ Interactive 3D demo</b></a>
+  <img src="https://img.shields.io/badge/python-3.8%2B-blue" alt="Python 3.8+">
+  <img src="https://img.shields.io/badge/PyTorch-1.13-ee4c2c" alt="PyTorch 1.13">
+  <img src="https://img.shields.io/badge/YOLO-segmentation-00b894" alt="YOLO segmentation">
+  <img src="https://img.shields.io/badge/GPU-%3C15%20GB-6c5ce7" alt="Under 15 GB GPU">
+</p>
+
+<p align="center">
+  <a href="https://adityadalal4.github.io/demo/human-motion.html"><b>▶ Try the interactive 3D demo</b></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#limitations">Limitations</a>
 </p>
 
 **Sp-Lite turns an ordinary video of a person into a moving, textured 3D model: a "4D" human (3D + time).**
@@ -24,6 +33,21 @@ competitive with much heavier state-of-the-art models.
 - **Full-body textured meshes.** ECON produces clothed 3D body meshes; a custom projection step paints them with colors from the video, including the back of the body that the camera never sees.
 - **Browser playback.** The whole sequence is exported as a single interactive HTML file that anyone can open.
 - **Lightweight.** Runs in under 15 GB of GPU memory and stays within ±10% of SAM-3D on our target metrics. We evaluated shape consistency and semantic similarity to the input with CLIP-based metrics.
+
+## Results
+
+<p align="center">
+  <img src="assets/frames.png" alt="Five frames of the reconstructed 3D human across the sequence" width="800">
+  <br><sub>Frames 1, 11, 21, 31 and 41 of a 41-frame reconstruction, each a full textured 3D mesh.</sub>
+</p>
+
+| | Sp-Lite |
+| --- | --- |
+| Input | A single monocular video or GIF |
+| Output | One textured 3D mesh per frame, plus interactive HTML playback |
+| GPU memory | Under 15 GB (fits a Colab GPU) |
+| Quality vs. SAM-3D | Within ±10% on our target metrics |
+| Evaluation | CLIP-based shape-consistency and semantic-similarity metrics |
 
 ## How it works
 
@@ -87,12 +111,32 @@ ECON/
 - **Wrong back colors:** if the person faces away from the camera, set `FRONT_SIGN = -1` in the coloring cell.
 - **Large HTML files:** lower `faces` in `play_3d(files, faces=...)` to shrink the exported animation.
 
+## Limitations
+
+- **One person at a time.** The tracker deliberately follows a single main subject.
+- **Frames are reconstructed independently.** There is no temporal smoothing between meshes yet, so fast motion or occlusions can cause flicker.
+- **Back-of-body colors are estimated.** The camera only sees one side of the person. The hidden side is filled from front colors with simple height bands (hair and torso), which works best when the person mostly faces the camera.
+- **Silhouette-based alignment.** Mesh-to-image alignment scales the mesh to the mask's bounding box, so loose clothing or partial crops can shift colors.
+
 ## Acknowledgements
 
 Built on [ECON](https://github.com/YuliangXiu/ECON) (Xiu et al., CVPR 2023) for clothed human reconstruction,
 [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) for segmentation and tracking,
 [fast-simplification](https://github.com/pyvista/fast-simplification) for mesh decimation, and [Plotly](https://plotly.com/python/) for visualization.
 ECON and the SMPL-X body model have their own licenses, which restrict use to non-commercial purposes; please review them before use.
+
+## Citation
+
+If you use Sp-Lite in your work, please cite this repository:
+
+```bibtex
+@misc{dalal2026splite,
+  author       = {Aditya Dalal},
+  title        = {Sp-Lite: Lightweight 4D Human Reconstruction from 2D Video},
+  year         = {2026},
+  howpublished = {\url{https://github.com/adityadalal4/Sp-Lite---Lightweight-4D-Splatting}}
+}
+```
 
 ## Author
 
